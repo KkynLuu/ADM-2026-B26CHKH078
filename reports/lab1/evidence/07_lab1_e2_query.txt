@@ -1,0 +1,28 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/20 18:13:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+=== TOP 10 KHUNG GIỜ CAO ĐIỂM NGÀY LÀM VIỆC (workingday=1, weathersit<=2) ===
++---+-------+-------+-------+--------------+----------+---------+-------+--------------+
+|hr |n_hours|avg_cnt|std_cnt|avg_registered|avg_casual|total_cnt|max_cnt|registered_pct|
++---+-------+-------+-------+--------------+----------+---------+-------+--------------+
+|17 |471    |262.26 |38.01  |209.81        |52.45     |123525   |388    |80.0          |
+|18 |473    |261.64 |36.69  |209.29        |52.35     |123755   |370    |79.99         |
+|7  |481    |260.65 |35.62  |208.52        |52.13     |125372   |363    |80.0          |
+|8  |478    |259.12 |35.69  |207.3         |51.82     |123861   |347    |80.0          |
+|9  |474    |166.58 |38.48  |133.28        |33.3      |78957    |264    |80.01         |
+|13 |480    |166.41 |37.09  |133.13        |33.28     |79876    |266    |80.0          |
+|20 |490    |165.82 |37.54  |132.64        |33.18     |81251    |262    |79.99         |
+|10 |479    |165.81 |37.02  |132.64        |33.16     |79421    |283    |80.0          |
+|12 |472    |165.38 |37.68  |132.31        |33.07     |78061    |255    |80.0          |
+|19 |469    |165.06 |37.42  |132.06        |33.0      |77415    |254    |80.01         |
++---+-------+-------+-------+--------------+----------+---------+-------+--------------+
+only showing top 10 rows
+
+=== KIỂM CHỨNG ĐỘC LẬP BẰNG PURE PYTHON (csv.DictReader) ===
+hr=17 | n_hours: Spark=471 vs Py=471 | avg_cnt: Spark=262.26 vs Py=262.26 (diff=0.0) | total_cnt=123525 | MATCH=True
+hr=08 | n_hours: Spark=478 vs Py=478 | avg_cnt: Spark=259.12 vs Py=259.12 (diff=0.0) | total_cnt=123861 | MATCH=True
+hr=12 | n_hours: Spark=472 vs Py=472 | avg_cnt: Spark=165.38 vs Py=165.38 (diff=0.0) | total_cnt=78061 | MATCH=True
+hr=05 | n_hours: Spark=476 vs Py=476 | avg_cnt: Spark=74.21 vs Py=74.21 (diff=0.0) | total_cnt=35323 | MATCH=True
+Toàn bộ 24 giờ khớp tuyệt đối (max_abs_diff = 0.0)
+Saved JSON to: /Users/kkyn/Documents/Master/Khai phá dữ liệu nâng cao/ADM-2026/reports/lab1/lab1_e2_query.json
+Saved chart to: /Users/kkyn/Documents/Master/Khai phá dữ liệu nâng cao/ADM-2026/reports/lab1/figures/fig_e2_hourly_workingday.png

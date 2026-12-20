@@ -1,0 +1,413 @@
+{
+  "experiment": "E2_custom_query_workingday_hourly",
+  "filter_condition": "workingday == 1 AND weathersit <= 2",
+  "top5_hours_by_avg_cnt": [
+    {
+      "hr": 17,
+      "n_hours": 471,
+      "avg_cnt": 262.26,
+      "std_cnt": 38.01,
+      "avg_registered": 209.81,
+      "avg_casual": 52.45,
+      "total_cnt": 123525,
+      "max_cnt": 388,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 18,
+      "n_hours": 473,
+      "avg_cnt": 261.64,
+      "std_cnt": 36.69,
+      "avg_registered": 209.29,
+      "avg_casual": 52.35,
+      "total_cnt": 123755,
+      "max_cnt": 370,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 7,
+      "n_hours": 481,
+      "avg_cnt": 260.65,
+      "std_cnt": 35.62,
+      "avg_registered": 208.52,
+      "avg_casual": 52.13,
+      "total_cnt": 125372,
+      "max_cnt": 363,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 8,
+      "n_hours": 478,
+      "avg_cnt": 259.12,
+      "std_cnt": 35.69,
+      "avg_registered": 207.3,
+      "avg_casual": 51.82,
+      "total_cnt": 123861,
+      "max_cnt": 347,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 9,
+      "n_hours": 474,
+      "avg_cnt": 166.58,
+      "std_cnt": 38.48,
+      "avg_registered": 133.28,
+      "avg_casual": 33.3,
+      "total_cnt": 78957,
+      "max_cnt": 264,
+      "registered_pct": 80.01
+    }
+  ],
+  "bottom3_hours_by_avg_cnt": [
+    {
+      "hr": 3,
+      "n_hours": 477,
+      "avg_cnt": 75.09,
+      "std_cnt": 37.36,
+      "avg_registered": 60.1,
+      "avg_casual": 15.0,
+      "total_cnt": 35820,
+      "max_cnt": 203,
+      "registered_pct": 80.04
+    },
+    {
+      "hr": 21,
+      "n_hours": 490,
+      "avg_cnt": 74.24,
+      "std_cnt": 37.26,
+      "avg_registered": 59.38,
+      "avg_casual": 14.86,
+      "total_cnt": 36376,
+      "max_cnt": 171,
+      "registered_pct": 79.98
+    },
+    {
+      "hr": 5,
+      "n_hours": 476,
+      "avg_cnt": 74.21,
+      "std_cnt": 35.67,
+      "avg_registered": 59.36,
+      "avg_casual": 14.85,
+      "total_cnt": 35323,
+      "max_cnt": 175,
+      "registered_pct": 79.99
+    }
+  ],
+  "all_hours_ordered_by_avg_cnt_desc": [
+    {
+      "hr": 17,
+      "n_hours": 471,
+      "avg_cnt": 262.26,
+      "std_cnt": 38.01,
+      "avg_registered": 209.81,
+      "avg_casual": 52.45,
+      "total_cnt": 123525,
+      "max_cnt": 388,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 18,
+      "n_hours": 473,
+      "avg_cnt": 261.64,
+      "std_cnt": 36.69,
+      "avg_registered": 209.29,
+      "avg_casual": 52.35,
+      "total_cnt": 123755,
+      "max_cnt": 370,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 7,
+      "n_hours": 481,
+      "avg_cnt": 260.65,
+      "std_cnt": 35.62,
+      "avg_registered": 208.52,
+      "avg_casual": 52.13,
+      "total_cnt": 125372,
+      "max_cnt": 363,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 8,
+      "n_hours": 478,
+      "avg_cnt": 259.12,
+      "std_cnt": 35.69,
+      "avg_registered": 207.3,
+      "avg_casual": 51.82,
+      "total_cnt": 123861,
+      "max_cnt": 347,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 9,
+      "n_hours": 474,
+      "avg_cnt": 166.58,
+      "std_cnt": 38.48,
+      "avg_registered": 133.28,
+      "avg_casual": 33.3,
+      "total_cnt": 78957,
+      "max_cnt": 264,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 13,
+      "n_hours": 480,
+      "avg_cnt": 166.41,
+      "std_cnt": 37.09,
+      "avg_registered": 133.13,
+      "avg_casual": 33.28,
+      "total_cnt": 79876,
+      "max_cnt": 266,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 20,
+      "n_hours": 490,
+      "avg_cnt": 165.82,
+      "std_cnt": 37.54,
+      "avg_registered": 132.64,
+      "avg_casual": 33.18,
+      "total_cnt": 81251,
+      "max_cnt": 262,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 10,
+      "n_hours": 479,
+      "avg_cnt": 165.81,
+      "std_cnt": 37.02,
+      "avg_registered": 132.64,
+      "avg_casual": 33.16,
+      "total_cnt": 79421,
+      "max_cnt": 283,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 12,
+      "n_hours": 472,
+      "avg_cnt": 165.38,
+      "std_cnt": 37.68,
+      "avg_registered": 132.31,
+      "avg_casual": 33.07,
+      "total_cnt": 78061,
+      "max_cnt": 255,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 19,
+      "n_hours": 469,
+      "avg_cnt": 165.06,
+      "std_cnt": 37.42,
+      "avg_registered": 132.06,
+      "avg_casual": 33.0,
+      "total_cnt": 77415,
+      "max_cnt": 254,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 14,
+      "n_hours": 488,
+      "avg_cnt": 164.86,
+      "std_cnt": 36.34,
+      "avg_registered": 131.89,
+      "avg_casual": 32.97,
+      "total_cnt": 80450,
+      "max_cnt": 271,
+      "registered_pct": 80.0
+    },
+    {
+      "hr": 15,
+      "n_hours": 471,
+      "avg_cnt": 164.05,
+      "std_cnt": 37.06,
+      "avg_registered": 131.23,
+      "avg_casual": 32.82,
+      "total_cnt": 77268,
+      "max_cnt": 271,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 16,
+      "n_hours": 468,
+      "avg_cnt": 163.99,
+      "std_cnt": 35.79,
+      "avg_registered": 131.18,
+      "avg_casual": 32.81,
+      "total_cnt": 76745,
+      "max_cnt": 261,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 11,
+      "n_hours": 469,
+      "avg_cnt": 163.85,
+      "std_cnt": 37.6,
+      "avg_registered": 131.1,
+      "avg_casual": 32.74,
+      "total_cnt": 76845,
+      "max_cnt": 260,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 4,
+      "n_hours": 476,
+      "avg_cnt": 77.14,
+      "std_cnt": 37.37,
+      "avg_registered": 61.75,
+      "avg_casual": 15.39,
+      "total_cnt": 36721,
+      "max_cnt": 184,
+      "registered_pct": 80.05
+    },
+    {
+      "hr": 0,
+      "n_hours": 479,
+      "avg_cnt": 76.78,
+      "std_cnt": 35.12,
+      "avg_registered": 61.43,
+      "avg_casual": 15.35,
+      "total_cnt": 36779,
+      "max_cnt": 176,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 22,
+      "n_hours": 490,
+      "avg_cnt": 76.41,
+      "std_cnt": 36.36,
+      "avg_registered": 61.12,
+      "avg_casual": 15.29,
+      "total_cnt": 37442,
+      "max_cnt": 169,
+      "registered_pct": 79.99
+    },
+    {
+      "hr": 2,
+      "n_hours": 475,
+      "avg_cnt": 76.37,
+      "std_cnt": 36.71,
+      "avg_registered": 61.11,
+      "avg_casual": 15.26,
+      "total_cnt": 36277,
+      "max_cnt": 190,
+      "registered_pct": 80.02
+    },
+    {
+      "hr": 6,
+      "n_hours": 481,
+      "avg_cnt": 76.07,
+      "std_cnt": 35.34,
+      "avg_registered": 60.88,
+      "avg_casual": 15.2,
+      "total_cnt": 36592,
+      "max_cnt": 176,
+      "registered_pct": 80.03
+    },
+    {
+      "hr": 1,
+      "n_hours": 471,
+      "avg_cnt": 75.19,
+      "std_cnt": 35.71,
+      "avg_registered": 60.16,
+      "avg_casual": 15.03,
+      "total_cnt": 35416,
+      "max_cnt": 167,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 23,
+      "n_hours": 473,
+      "avg_cnt": 75.12,
+      "std_cnt": 36.74,
+      "avg_registered": 60.1,
+      "avg_casual": 15.01,
+      "total_cnt": 35530,
+      "max_cnt": 160,
+      "registered_pct": 80.01
+    },
+    {
+      "hr": 3,
+      "n_hours": 477,
+      "avg_cnt": 75.09,
+      "std_cnt": 37.36,
+      "avg_registered": 60.1,
+      "avg_casual": 15.0,
+      "total_cnt": 35820,
+      "max_cnt": 203,
+      "registered_pct": 80.04
+    },
+    {
+      "hr": 21,
+      "n_hours": 490,
+      "avg_cnt": 74.24,
+      "std_cnt": 37.26,
+      "avg_registered": 59.38,
+      "avg_casual": 14.86,
+      "total_cnt": 36376,
+      "max_cnt": 171,
+      "registered_pct": 79.98
+    },
+    {
+      "hr": 5,
+      "n_hours": 476,
+      "avg_cnt": 74.21,
+      "std_cnt": 35.67,
+      "avg_registered": 59.36,
+      "avg_casual": 14.85,
+      "total_cnt": 35323,
+      "max_cnt": 175,
+      "registered_pct": 79.99
+    }
+  ],
+  "independent_verification": {
+    "method": "Independent pure-Python csv.DictReader verification (no Spark, no pandas)",
+    "all_24_hours_verified": true,
+    "max_abs_diff_across_all_hours": 0.0,
+    "spot_checks": [
+      {
+        "hr": 17,
+        "spark_n_hours": 471,
+        "python_n_hours": 471,
+        "spark_avg_cnt": 262.26,
+        "python_avg_cnt": 262.26,
+        "abs_diff_avg_cnt": 0.0,
+        "spark_total_cnt": 123525,
+        "python_total_cnt": 123525,
+        "match": true
+      },
+      {
+        "hr": 8,
+        "spark_n_hours": 478,
+        "python_n_hours": 478,
+        "spark_avg_cnt": 259.12,
+        "python_avg_cnt": 259.12,
+        "abs_diff_avg_cnt": 0.0,
+        "spark_total_cnt": 123861,
+        "python_total_cnt": 123861,
+        "match": true
+      },
+      {
+        "hr": 12,
+        "spark_n_hours": 472,
+        "python_n_hours": 472,
+        "spark_avg_cnt": 165.38,
+        "python_avg_cnt": 165.38,
+        "abs_diff_avg_cnt": 0.0,
+        "spark_total_cnt": 78061,
+        "python_total_cnt": 78061,
+        "match": true
+      },
+      {
+        "hr": 5,
+        "spark_n_hours": 476,
+        "python_n_hours": 476,
+        "spark_avg_cnt": 74.21,
+        "python_avg_cnt": 74.21,
+        "abs_diff_avg_cnt": 0.0,
+        "spark_total_cnt": 35323,
+        "python_total_cnt": 35323,
+        "match": true
+      }
+    ]
+  }
+}

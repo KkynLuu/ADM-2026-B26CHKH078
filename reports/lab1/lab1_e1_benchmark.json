@@ -1,0 +1,71 @@
+{
+  "experiment": "E1_parallel_local1_vs_local2",
+  "system": {
+    "os": "Darwin 27.3.0",
+    "machine": "arm64",
+    "logical_cpus": 15,
+    "total_ram_gb": 24.0
+  },
+  "workload": {
+    "rows": 20000000,
+    "operations": "spark.range -> 4 withColumn (mod, sin, cos, score) -> groupBy(20) agg(count, avg, stddev, max) -> orderBy -> collect",
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "shuffle_partitions": 4,
+    "driver_memory": "2g",
+    "isolation": "Separate JVM subprocess per master configuration"
+  },
+  "results": [
+    {
+      "master": "local[1]",
+      "rows": 20000000,
+      "n_runs": 5,
+      "startup_s": 1.3855,
+      "input_partitions": 1,
+      "shuffle_partitions_config": 4,
+      "groups_returned": 20,
+      "run_times_s": [
+        0.4428,
+        0.4243,
+        0.4071,
+        0.403,
+        0.4009
+      ],
+      "median_s": 0.4071,
+      "mean_s": 0.4156,
+      "min_s": 0.4009,
+      "max_s": 0.4428,
+      "stdev_s": 0.0178,
+      "median_process_cpu_pct": 168.5,
+      "median_process_ram_mb": 617.1
+    },
+    {
+      "master": "local[2]",
+      "rows": 20000000,
+      "n_runs": 5,
+      "startup_s": 1.0462,
+      "input_partitions": 2,
+      "shuffle_partitions_config": 4,
+      "groups_returned": 20,
+      "run_times_s": [
+        0.3776,
+        0.319,
+        0.3056,
+        0.2783,
+        0.2774
+      ],
+      "median_s": 0.3056,
+      "mean_s": 0.3116,
+      "min_s": 0.2774,
+      "max_s": 0.3776,
+      "stdev_s": 0.041,
+      "median_process_cpu_pct": 278.4,
+      "median_process_ram_mb": 718.4
+    }
+  ],
+  "comparison": {
+    "speedup_median": 1.332,
+    "parallel_efficiency_pct": 66.6,
+    "time_reduction_pct": 24.93
+  }
+}
