@@ -1,0 +1,465 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica Neue}
+\setmonofont[Scale=0.82]{Courier New}
+
+\usepackage[top=1.55cm,bottom=1.55cm,left=1.75cm,right=1.75cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{float}
+
+\definecolor{primary}{HTML}{1A365D}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{codebg}{HTML}{F7FAFC}
+\definecolor{codeframe}{HTML}{CBD5E0}
+\definecolor{tblhead}{HTML}{EDF2F7}
+\definecolor{warnborder}{HTML}{C53030}
+
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\lstlistingname}{Đoạn mã}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={ADM B26CHKH078 Lab 01 - Luu Trong Nguyen},
+  pdfauthor={Luu Trong Nguyen (B26CHKH078)},
+}
+
+\titleformat{\section}{\large\bfseries\color{primary}}{\thesection.}{0.45em}{}[\vspace{-0.45em}\rule{\textwidth}{0.6pt}]
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2.5pt}
+
+\captionsetup{font=footnotesize,labelfont={bf,color=primary},skip=3pt}
+\setlist[itemize]{leftmargin=1.35em,itemsep=1pt,topsep=1.5pt}
+\setlist[enumerate]{leftmargin=1.45em,itemsep=1pt,topsep=1.5pt}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries\color{accent},
+  commentstyle=\itshape\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=1.1em,
+  framexleftmargin=0.9em,
+  aboveskip=3pt,
+  belowskip=3pt,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\color{gray}Học phần Thạc sĩ — Khai phá dữ liệu nâng cao (PTIT)}
+\rhead{\footnotesize\color{gray}LAB 01: Thiết lập Spark Local \& Khảo sát dữ liệu}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\sloppy
+
+\begin{document}
+
+% ==================== HEADER BANNER ====================
+\begin{center}
+  {\small\bfseries\color{accent}HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG — HỌC PHẦN THẠC SĨ}\\[2pt]
+  {\LARGE\bfseries\color{primary}BÁO CÁO THỰC HÀNH LAB 01}\\[2pt]
+  {\large\bfseries THIẾT LẬP SPARK LOCAL VÀ KHẢO SÁT DỮ LIỆU BIKE SHARING}\\[2pt]
+  {\footnotesize\itshape Triển khai hoàn toàn cục bộ (\texttt{local[2]}), không sử dụng Cloud Computing}
+\end{center}
+\vspace{-4pt}
+
+% ==================== 1. THONG TIN & MUC TIEU ====================
+\section{Thông tin học viên và mục tiêu}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\columncolor{tblhead}}p{3.4cm} X >{\bfseries\columncolor{tblhead}}p{3.0cm} X}
+\toprule
+Họ và tên học viên & Lưu Trọng Nguyên & Mã học viên & \texttt{B26CHKH078} \\
+Học phần & Khai phá dữ liệu nâng cao & Lớp / Khóa & Thạc sĩ — ADM 2026 \\
+Ngày thực hiện & 20/12/2026 & Nguồn dữ liệu & Phương án A (Synthetic) \\
+Kho GitHub & \href{https://github.com/KkynLuu/ADM-2026-B26CHKH078}{\texttt{KkynLuu/ADM-2026-B26CHKH078}} & Tag / Commit & \texttt{lab01} / \texttt{b2d8008} \\
+\bottomrule
+\end{tabularx}
+\caption{Thông tin hành chính và định danh bài nộp Lab 01.}
+\end{table}
+
+\textbf{Mục tiêu bài thực hành:} (1) Giải thích quy trình KDD và vị trí của \textit{ingestion}, \textit{preprocessing}, \textit{modeling} trong pipeline 4 Lab; (2) Cài đặt Python 3.11, OpenJDK 17 và PySpark 3.5.10 cục bộ ở chế độ \texttt{local[2]} không cần cloud; (3) Chạy Spark DataFrame (\texttt{lab1\_smoke.py}), nhóm dữ liệu, đọc JSON, đo phân vùng và kiểm chứng thay đổi cá nhân; (4) Lập nhật ký cấu hình và bảng xử lý sự cố tối thiểu; (5) Nhận diện bài toán Bike Sharing, 17 thuộc tính, biến mục tiêu \texttt{cnt}, nguy cơ \textit{Data Leakage} và hoàn thiện hai mở rộng E1, E2.
+
+% ==================== 2. MOI TRUONG, DAU VAO & NGUON DU LIEU ====================
+\section{Môi trường thực thi, đầu vào và nguồn dữ liệu}
+
+\subsection{Cấu hình phần cứng, phần mềm và thời gian cài đặt}
+Trên máy cá nhân đã có sẵn Python 3.14.7 và JDK 21 (không khớp yêu cầu PySpark 3.5.10 + Python 3.11 + JDK 17). Môi trường thực hành được cô lập bằng \texttt{pixi 0.75.0} (\texttt{pixi.toml}), cung cấp đúng Python 3.11.18, OpenJDK 17.0.21.1 LTS và biến \texttt{JAVA\_HOME} cục bộ mà không ảnh hưởng hệ thống.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.9cm} X p{3.5cm}}
+\toprule
+\rowcolor{tblhead} \textbf{Thành phần} & \textbf{Giá trị thực đo trên máy cá nhân} & \textbf{Đơn vị / Tiêu chí} \\
+\midrule
+Hệ điều hành & macOS 27.3 (Darwin 27.3.0, kiến trúc \texttt{arm64}) & Local OS (không Cloud) \\
+CPU \& Bộ nhớ RAM & Apple M5 Pro (15 nhân logic) \;|\; 24,0 GB RAM & $\ge 2$ nhân, $\ge 8$ GB (Đạt) \\
+Môi trường ảo & \texttt{pixi 0.75.0} (\texttt{.pixi/envs/default}, loại khỏi Git) & Cô lập hoàn toàn \\
+Python \& Java (JDK) & \texttt{Python 3.11.18} \;|\; \texttt{OpenJDK 17.0.21.1 LTS} (Zulu17) & Python 3.11, JDK 17 (Đạt) \\
+Biến \texttt{JAVA\_HOME} & \texttt{\textasciitilde/.../ADM-2026/.pixi/envs/default/lib/jvm} & Trỏ đúng JDK 17 \\
+PySpark \& thư viện & \texttt{pyspark 3.5.10}, \texttt{numpy 1.26.4}, \texttt{pandas 2.2.3}, \texttt{sklearn 1.5.2} & Khớp \texttt{requirements.txt} \\
+Tổng thời gian cài đặt & \textbf{32 giây} (đo bằng \texttt{pixi install}) & giây (wall-clock) \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng cấu hình máy tính, phiên bản phần mềm và thời gian cài đặt (trả lời Bài tập ngắn 4).}
+\end{table}
+
+\textbf{Nhận xét:} Máy có 24 GB RAM và 15 nhân CPU, dư so với yêu cầu tối thiểu của bài. Môi trường Python 3.11 và OpenJDK 17 được cài xong trong 32 giây qua \texttt{pixi install}, có thể dựng lại giống hệt từ tệp \texttt{pixi.toml}.
+
+\subsection{Bài toán Bike Sharing, nguồn dữ liệu và từ điển 17 thuộc tính}
+\textbf{Bài toán xuyên suốt 4 Lab:} Xây dựng pipeline thu thập (Bronze), làm sạch (Silver) và dự báo nhu cầu thuê xe đạp theo giờ (\texttt{cnt}) bằng Apache Spark local. Cả bốn bài thực hành dùng nhất quán Phương án A (dữ liệu Synthetic) tại \texttt{data/raw/hour.csv}, tạo bởi \texttt{scripts/generate\_data.py} (\texttt{seed=2026}, 1.260.317 bytes, 17.544 dòng theo giờ giai đoạn 2011--2012, 17 cột). Lược đồ này tham chiếu bộ UCI Bike Sharing của Fanaee-T (2013), DOI \texttt{10.24432/C5W894} (giấy phép CC BY 4.0). Tệp \texttt{data/PROVENANCE.md} đã ghi rõ nguồn dữ liệu, ngày kiểm tra (20/12/2026) và lưu ý không suy rộng kết quả mô phỏng sang hành vi người dùng thực tế.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{>{\ttfamily\bfseries}p{1.75cm} p{2.35cm} X p{3.1cm}}
+\toprule
+\rowcolor{tblhead} \normalfont\textbf{Thuộc tính} & \textbf{Kiểu / Vai trò} & \textbf{Ý nghĩa và đơn vị đo} & \textbf{Vai trò ở ML (Lab 4)} \\
+\midrule
+instant & Số nguyên / ID & Mã định danh tuần tự bản ghi ($1 \dots 17.544$) & \textcolor{warnborder}{Loại (ID, tránh học vẹt)} \\
+dteday & Ngày (\texttt{date}) & Ngày quan sát (\texttt{YYYY-MM-DD}) & Tách train/test thời gian \\
+season & Phân loại (1--4) & Mùa (1: Đông, 2: Xuân, 3: Hè, 4: Thu) & Đặc trưng tiềm năng \\
+yr & Nhị phân (0/1) & Năm quan sát (\texttt{0}: 2011; \texttt{1}: 2012 — phản ánh drift) & Đặc trưng tiềm năng \\
+mnth & Số nguyên (1--12) & Tháng trong năm & Đặc trưng tiềm năng \\
+hr & Số nguyên (0--23) & Giờ trong ngày (đơn vị: giờ) & \textbf{Đặc trưng mạnh} \\
+holiday & Nhị phân (0/1) & Ngày lễ (\texttt{1}: ngày lễ; \texttt{0}: không phải) & Đặc trưng tiềm năng \\
+weekday & Phân loại (0--6) & Thứ trong tuần (0: Chủ nhật $\dots$ 6: Thứ Bảy) & Đặc trưng tiềm năng \\
+workingday & Nhị phân (0/1) & Ngày làm việc (\texttt{1}: T2--T6 không lễ; \texttt{0}: khác) & \textbf{Đặc trưng mạnh} \\
+weathersit & Phân loại (1--4) & Mức điều kiện thời tiết (1: Quang đãng $\rightarrow$ 4: Xấu) & \textbf{Đặc trưng mạnh} \\
+temp & Số thực $[0,1]$ & Nhiệt độ chuẩn hóa (không thứ nguyên) & \textbf{Đặc trưng mạnh} \\
+atemp & Số thực $[0,1]$ & Nhiệt độ cảm nhận chuẩn hóa (tương quan cao với \texttt{temp}) & Cân nhắc đa cộng tuyến \\
+hum & Số thực $[0,1]$ & Độ ẩm chuẩn hóa (không thứ nguyên) & \textbf{Đặc trưng tiềm năng} \\
+windspeed & Số thực $[0,1]$ & Tốc độ gió chuẩn hóa (không thứ nguyên) & Đặc trưng tiềm năng \\
+casual & Số nguyên (lượt) & Lượt thuê của khách không đăng ký trong giờ & \textcolor{warnborder}{\textbf{CẤM (Data Leakage)}} \\
+registered & Số nguyên (lượt) & Lượt thuê của khách đã đăng ký trong giờ & \textcolor{warnborder}{\textbf{CẤM (Data Leakage)}} \\
+cnt & Số nguyên / Mục tiêu & Tổng lượt thuê trong giờ ($\text{cnt} = \text{casual} + \text{registered}$) & \textbf{Biến mục tiêu ($y$)} \\
+\bottomrule
+\end{tabularx}
+\caption{Từ điển 17 thuộc tính tập Bike Sharing và vai trò mô hình hóa (trả lời Bài tập ngắn 5).}
+\end{table}
+
+\textbf{Biến mục tiêu, đặc trưng tiềm năng và Data Leakage (Bài tập ngắn 5):}
+Biến mục tiêu của bài toán hồi quy là \texttt{cnt} (lượt thuê/giờ). Năm đặc trưng tiềm năng gồm \texttt{hr}, \texttt{workingday}, \texttt{temp}, \texttt{weathersit} và \texttt{hum}, có thể bổ sung thêm \texttt{yr} và \texttt{season}. Về nguy cơ Data Leakage, do $\text{cnt} = \text{casual} + \text{registered}$, hai cột này chỉ xuất hiện sau khi giờ thuê kết thúc. Nếu đưa chúng vào đầu vào, mô hình chỉ học lại phép cộng ($R^2 \approx 1{,}0$, $\text{RMSE} \approx 0$) và không dùng được cho dự báo thực tế. Ngoài ra, \texttt{instant} chỉ là mã bản ghi tuần tự, còn các biến thời tiết chỉ dùng được khi có dự báo trước giờ cần ước lượng.
+
+% ==================== 3. QUY TRINH KDD VA MA NGUON TRONG TAM ====================
+\section{Quy trình KDD, kiến trúc pipeline 4 Lab và mã nguồn trọng tâm}
+
+\subsection{Vị trí của Ingestion, Preprocessing, Modeling trong quy trình KDD}
+Theo Fayyad và cộng sự (1996), quy trình KDD gồm 5 bước: \textit{Selection $\rightarrow$ Preprocessing $\rightarrow$ Transformation $\rightarrow$ Data Mining $\rightarrow$ Evaluation}. Ánh xạ vào 4 bài thực hành của học phần, Lab 1 xử lý phần \textit{Selection \& Data Understanding} (dựng Spark local, ghi nhận nguồn dữ liệu và khảo sát sơ bộ). Lab 2 đảm nhiệm \textit{Ingestion}: nạp CSV theo lược đồ tường minh, lưu tầng Bronze Parquet và chạy Structured Streaming từ tệp cục bộ. Sang Lab 3 (\textit{Preprocessing \& Transformation}), dữ liệu được làm sạch, kiểm tra chất lượng, loại cột gây rò rỉ để tạo tầng Silver. Cuối cùng, Lab 4 (\textit{Modeling \& Evaluation}) tách tập huấn luyện và kiểm thử theo mốc thời gian 2011 $\rightarrow$ 2012, huấn luyện LR, RF, MLP rồi đánh giá bằng RMSE, MAE và $R^2$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_kdd_pipeline_4labs.png}
+  \caption{Sơ đồ kiến trúc ánh xạ KDD với pipeline 4 Lab (\texttt{Input $\rightarrow$ Spark $\rightarrow$ Parquet $\rightarrow$ Silver $\rightarrow$ ML $\rightarrow$ Metrics}, trả lời Bài tập ngắn 2).}
+\end{figure}
+
+\textbf{Nhận xét:} Sơ đồ bám theo kiến trúc Medallion (Raw $\rightarrow$ Bronze $\rightarrow$ Silver $\rightarrow$ ML/Metrics) và tách riêng phạm vi của từng Lab. Ở Lab 1, công việc dừng ở dựng môi trường và khảo sát sơ bộ, chưa làm sạch dữ liệu hay huấn luyện mô hình.
+
+\subsection{Giải thích mã nguồn trọng tâm, Lazy Evaluation và chế độ \texttt{local[2]}}
+
+\begin{lstlisting}[language=Python,firstnumber=10,caption={Khởi tạo \texttt{SparkSession} trong \texttt{scripts/common.py} (dòng 10--20, mã Starter).}]
+def spark_session(name: str) -> SparkSession:
+    os.environ.setdefault('SPARK_LOCAL_IP', '127.0.0.1')
+    os.environ['PYSPARK_PYTHON'] = sys.executable
+    os.environ['PYSPARK_DRIVER_PYTHON'] = sys.executable
+    return (SparkSession.builder.appName(name)
+            .master('local[2]').config('spark.sql.shuffle.partitions', '4')
+            .config('spark.default.parallelism', '2').config('spark.driver.memory', '2g')
+            .config('spark.sql.session.timeZone', 'UTC').getOrCreate())
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,firstnumber=10,caption={Tác vụ DataFrame trong \texttt{scripts/lab1\_smoke.py} (dòng 10--22, mã Starter).}]
+    df = spark.range(0, 10000).withColumn('group_id', (F.col('id') % 5))
+    summary = [(int(r['group_id']), int(r['count']))
+               for r in df.groupBy('group_id').count().orderBy('group_id').collect()]
+    result = {'spark_version': spark.version, 'python': platform.python_version(),
+              'master': spark.sparkContext.master, 'rows': df.count(),
+              'partitions': df.rdd.getNumPartitions(), 'groups': summary}
+    assert result['rows'] == 10000 and len(result['groups']) == 5
+    assert all(c == 2000 for _, c in result['groups'])
+finally:
+    spark.stop()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,firstnumber=4,caption={Khảo sát Bike Sharing tự viết trong \texttt{scripts/lab1\_explore.py} (dòng 4--17).}]
+spark = spark_session("Lab1-BikeSharing-Exploration")
+try:
+    df = spark.read.csv(str(ROOT / "data/raw/hour.csv"), header=True, inferSchema=True)
+    df.printSchema(); df.show(10, truncate=False)
+    print("Number of rows:", df.count()); print("Number of columns:", len(df.columns))
+    df.select("temp", "hum", "windspeed", "cnt").describe().show()
+finally:
+    spark.stop()
+\end{lstlisting}
+
+\textbf{Giải thích kỹ thuật cốt lõi:}
+\begin{itemize}
+  \item \textbf{Vì sao \texttt{local[2]} không phải là cluster nhiều máy? (Bài tập ngắn 1):} Ở chế độ \texttt{master('local[2]')}, cả Driver và Executor chạy chung trong một tiến trình JVM trên máy cá nhân với 2 luồng xử lý. Mô hình này không có Cluster Manager (YARN/Kubernetes) hay nhiều máy chủ vật lý, nên không có network shuffle qua mạng và cũng không chịu lỗi được khi máy gặp sự cố.
+  \item \textbf{Lazy Evaluation, Transformation và Action (Bài tập ngắn 3):} Các phép biến đổi (transformation) như \texttt{spark.range()}, \texttt{withColumn()}, \texttt{groupBy()}, \texttt{orderBy()} và \texttt{filter()} chỉ ghi nhận kế hoạch thực thi dạng DAG cho bộ tối ưu Catalyst, chưa tính toán ngay. Spark chỉ chạy thật khi gặp một action yêu cầu trả kết quả về Driver hoặc in ra màn hình, ví dụ \texttt{collect()} và \texttt{df.count()} trong \texttt{lab1\_smoke.py}, hay \texttt{show()} và \texttt{count()} trong \texttt{lab1\_explore.py}. Ở khối \texttt{finally}, lệnh \texttt{spark.stop()} đóng phiên JVM và giải phóng cổng Spark UI (4040).
+\end{itemize}
+
+% ==================== 4. KET QUA VA MINH CHUNG ====================
+\section{Kết quả thực thi, bảng số liệu và minh chứng màn hình}
+
+\subsection{Kiểm tra môi trường, thư mục dự án và Smoke Test mặc định}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.505\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=7.2cm,keepaspectratio]{evidence/img_01_env_versions.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.475\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=7.2cm,keepaspectratio]{evidence/img_02_smoke_5groups.png}
+  \end{minipage}
+  \caption{(Trái) Kiểm tra \texttt{pixi}, \texttt{Python 3.11.18}, \texttt{OpenJDK 17.0.21.1}, \texttt{JAVA\_HOME}, \texttt{PySpark 3.5.10} và thư mục \texttt{ADM-2026/.pixi} (đã che tên người dùng). (Phải) Thực thi \texttt{scripts/lab1\_smoke.py} mặc định: \texttt{master=local[2]}, \texttt{rows=10000}, \texttt{partitions=2}, 5 nhóm $\times$ 2.000 dòng và cảnh báo \texttt{NativeCodeLoader} nguyên bản.}
+\end{figure}
+
+\textbf{Nhận xét:} Tệp JSON gốc \texttt{reports/lab1\_environment.json} (bản sao tại \texttt{reports/lab1/lab1\_environment.json}) xác nhận đầy đủ thông số nghiệm thu (\texttt{spark\_version="3.5.10"}, \texttt{python="3.11.18"}, \texttt{master="local[2]"}, \texttt{rows=10000}, \texttt{partitions=2}, 5 nhóm cân bằng 2.000 dòng). Cảnh báo \texttt{WARN NativeCodeLoader} trên macOS là bình thường khi Spark dùng lớp Java thuần thay thư viện Hadoop native.
+
+\subsection{Kết quả khảo sát sơ bộ Bike Sharing (\texttt{scripts/lab1\_explore.py})}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth,height=8.4cm,keepaspectratio]{evidence/img_04_explore_bikesharing.png}
+  \caption{Ảnh chụp terminal chạy \texttt{scripts/lab1\_explore.py}: \texttt{printSchema()} 17 cột, 10 bản ghi đầu, 17.544 dòng $\times$ 17 cột và bảng \texttt{describe()}.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{l X r r r r r}
+\toprule
+\rowcolor{tblhead} \textbf{Thuộc tính} & \textbf{Đơn vị đo} & \textbf{Count} & \textbf{Mean} & \textbf{Stddev} & \textbf{Min} & \textbf{Max} \\
+\midrule
+\texttt{temp} & Chuẩn hóa $[0, 1]$ (không thứ nguyên) & 17.544 & 0,4992 & 0,2210 & 0,0192 & 0,9951 \\
+\texttt{hum} & Chuẩn hóa $[0, 1]$ (không thứ nguyên) & 17.544 & 0,5994 & 0,1483 & 0,0000 & 1,0000 \\
+\texttt{windspeed} & Chuẩn hóa $[0, 1]$ (không thứ nguyên) & 17.544 & 0,2504 & 0,0897 & 0,0000 & 0,5956 \\
+\texttt{cnt} (mục tiêu) & Lượt thuê / giờ & 17.544 & 143,0926 & 77,1616 & 1 & 388 \\
+\bottomrule
+\end{tabularx}
+\caption{Thống kê mô tả 4 thuộc tính từ \texttt{scripts/lab1\_explore.py} trên tập Synthetic (17.544 dòng $\times$ 17 cột).}
+\end{table}
+
+\textbf{Nhận xét:} Số dòng (17.544) và số cột (17) khớp với tập Synthetic gốc, cả bốn cột thống kê đều không có giá trị khuyết. Ba biến thời tiết nằm gọn trong đoạn $[0, 1]$ với trung bình quanh 0,50 (\texttt{temp}), 0,60 (\texttt{hum}) và 0,25 (\texttt{windspeed}). Riêng \texttt{cnt} có trung bình 143,09 lượt/giờ nhưng biên độ rộng (từ 1 đến 388, độ lệch chuẩn 77,16) vì nhu cầu chênh lệch lớn giữa khung giờ cao điểm và ban đêm.
+
+% ==================== 5. THAY DOI CA NHAN, NHAT KY VA XU LY SU CO ====================
+\section{Thay đổi cá nhân có kiểm chứng, nhật ký cấu hình và xử lý sự cố}
+
+\subsection{Thay đổi tham số phân nhóm trong \texttt{scripts/lab1\_smoke.py} (Bước 5)}
+Trong \texttt{scripts/lab1\_smoke.py}, sửa \texttt{F.col('id') \% 5} thành \texttt{F.col('id') \% 10} cùng điều kiện \texttt{assert} thành 10 nhóm $\times$ 1.000 dòng rồi lưu đầu ra vào \texttt{reports/lab1/lab1\_environment\_10groups.json}. Sau khi kiểm chứng xong, mã được trả về bản mặc định và chạy lại để giữ đúng tệp \texttt{reports/lab1\_environment.json}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{l c c c X}
+\toprule
+\rowcolor{tblhead} \textbf{Cấu hình kiểm thử} & \textbf{Số dòng} & \textbf{Partitions} & \textbf{Số nhóm} & \textbf{Phân bổ từng nhóm (\texttt{[group\_id, count]})} \\
+\midrule
+Mặc định (Trước) & 10.000 & 2 & 5 & \texttt{[0,2000], [1,2000], [2,2000], [3,2000], [4,2000]} \\
+Thay đổi (Sau) & 10.000 & 2 & 10 & \texttt{[0,1000], [1,1000], ..., [9,1000]} (10 nhóm $\times$ 1.000) \\
+\bottomrule
+\end{tabularx}
+\caption{So sánh trước và sau thay đổi số nhóm từ 5 thành 10 trong \texttt{scripts/lab1\_smoke.py}.}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth,height=6.2cm,keepaspectratio]{evidence/img_03_smoke_10groups.png}
+  \caption{Ảnh chụp terminal kiểm chứng thay đổi cá nhân 10 nhóm $\times$ 1.000 bản ghi/nhóm vượt qua kiểm tra \texttt{assert}.}
+\end{figure}
+
+\textbf{Nhận xét:} Khi đổi phép chia lấy dư từ 5 sang 10, số phân vùng đầu vào vẫn giữ ở mức 2. Số nhóm đầu ra tăng gấp đôi ($5 \rightarrow 10$) còn kích thước mỗi nhóm giảm một nửa ($2.000 \rightarrow 1.000$), khớp với điều kiện kiểm tra \texttt{assert}.
+
+\subsection{Nhật ký cấu hình và bảng xử lý sự cố tối thiểu}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{p{3.0cm} p{3.6cm} X}
+\toprule
+\rowcolor{tblhead} \textbf{Sự cố / Cảnh báo} & \textbf{Nguyên nhân gốc rễ} & \textbf{Cách xử lý đã áp dụng / khuyến nghị} \\
+\midrule
+\textbf{[Thực tế]} Máy sẵn Python 3.14.7 \& JDK 21 & Môi trường mặc định macOS mới hơn yêu cầu PySpark 3.5.10 (Python 3.11, JDK 17) & Dùng \texttt{pixi.toml} cài cô lập \texttt{python=3.11.*} và \texttt{openjdk=17.*} trong \texttt{.pixi/envs/default}, tự trỏ \texttt{JAVA\_HOME} tới JDK 17. \\
+\textbf{[Thực tế]} Lỗi \texttt{pixi} xung đột \texttt{numpy 2.4.6} vs \texttt{1.26.4} & \texttt{matplotlib} từ conda-forge kéo \texttt{numpy 2.4.6}, xung đột với \texttt{numpy==1.26.4} ở PyPI & Ghim \texttt{numpy==1.26.4}, \texttt{pandas==2.2.3}, \texttt{scikit-learn==1.5.2} và \texttt{matplotlib<3.10} ở conda-forge; chỉ giữ \texttt{pyspark==3.5.10} ở PyPI (cài xong trong 32s). \\
+\textbf{[Thực tế]} \texttt{WARN NativeCodeLoader} & Thiếu thư viện Hadoop native trên macOS \texttt{arm64} & Cảnh báo vô hại; Spark tự fallback sang lớp Java thuần. Không cài tệp nhị phân ngoài nguồn tin cậy. \\
+\texttt{JAVA\_GATEWAY\_EXITED} & \texttt{JAVA\_HOME} sai hoặc lệch JDK & Kiểm tra \texttt{java -version}, trỏ \texttt{JAVA\_HOME} về JDK 17 và mở lại terminal. \\
+\texttt{No module named pyspark} & Chạy Python ngoài môi trường ảo & Chạy qua \texttt{pixi run python ...} hoặc \texttt{.venv/bin/python ...}. \\
+\texttt{Port 4040} / \texttt{OutOfMemory} & Spark UI trùng cổng / thiếu heap & Spark tự chuyển cổng 4041; đóng app nặng, giữ \texttt{local[2]} và \texttt{driver.memory=2g}. \\
+\bottomrule
+\end{tabularx}
+\caption{Nhật ký cấu hình thực tế và bảng xử lý sự cố tối thiểu cho Spark Local.}
+\end{table}
+
+\textbf{Nhận xét:} Cả hai lỗi gặp thực tế khi cài đặt (lệch phiên bản Python/JDK hệ thống và xung đột gói \texttt{numpy} giữa conda-forge với PyPI) đều đã giải quyết và lưu cố định trong \texttt{pixi.toml}.
+
+% ==================== 6. NHIEM VU MO RONG E1 & E2 ====================
+\newpage
+\section{Nhiệm vụ mở rộng E1 và E2 \textnormal{\small\itshape(không tính vào giới hạn 4--6 trang nội dung chính)}}
+
+\subsection{Mở rộng E1 — So sánh song song \texttt{local[1]} và \texttt{local[2]}}
+\textbf{Thiết kế thực nghiệm (\texttt{scripts/lab1\_e1\_benchmark.py}):} Thí nghiệm giữ cố định 20.000.000 dòng (\texttt{spark.range(0, 20\_000\_000)}), 4 phép biến đổi cột (\texttt{mod 20}, \texttt{sin}, \texttt{cos}, \texttt{score}), phép tổng hợp \texttt{groupBy("group\_id").agg(count, avg, stddev, max).orderBy("group\_id").collect()}, cấu hình \texttt{shuffle.partitions=4} và \texttt{driver.memory=2g}. Mỗi cấu hình \texttt{local[1]} và \texttt{local[2]} chạy trong một tiến trình JVM riêng gồm 1 lượt khởi động nóng (\textit{warm-up}) và 5 lượt đo.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{l c c r r r c r r X}
+\toprule
+\rowcolor{tblhead} \textbf{Master} & \textbf{Part.} & \textbf{Lượt} & \textbf{Startup (s)} & \textbf{Median (s)} & \textbf{Mean (s)} & \textbf{Min--Max (s)} & \textbf{CPU (\%)} & \textbf{RAM (MB)} & \textbf{Ghi chú} \\
+\midrule
+\texttt{local[1]} & 1 & 5 & 1,3855 & \textbf{0,4071} & 0,4156 & 0,4009--0,4428 & 168,5 & 617,1 & Baseline ($1{,}00\times$) \\
+\texttt{local[2]} & 2 & 5 & 1,0462 & \textbf{0,3056} & 0,3116 & 0,2774--0,3776 & 278,4 & 718,4 & Speedup $\mathbf{1{,}332\times}$ \\
+\midrule
+\multicolumn{10}{l}{\textbf{Tổng hợp:} Giảm thời gian median $\mathbf{24{,}93\%}$ \;|\; Hiệu suất song song: $\mathbf{66{,}6\%}$ \;|\; Chênh lệch RAM tiến trình: $+101{,}3$ MB.} \\
+\bottomrule
+\end{tabularx}
+\caption{Kết quả thực nghiệm E1 trên workload 20 triệu dòng (đơn vị: giây, \% CPU tiến trình JVM+Python, MB RSS).}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_e1_parallel_comparison.png}
+  \caption{Biểu đồ cột so sánh median runtime (kèm khoảng min--max, 5 lượt đo) và hệ số tăng tốc giữa \texttt{local[1]} và \texttt{local[2]}.}
+\end{figure}
+
+\textbf{Phân tích overhead và lý do \texttt{local[2]} không nhanh gấp đôi:}
+Chuyển từ 1 lên 2 luồng chỉ giảm được 24,93\% thời gian (speedup $1{,}332\times$) vì ba nguyên nhân chính. Thứ nhất, theo định luật Amdahl, phần xử lý tuần tự trên Driver như lập lịch DAG và gom kết quả \texttt{collect()} không thể chia đôi; mức speedup $1{,}332\times$ ứng với tỉ lệ song song hiệu dụng khoảng $f \approx 49{,}9\%$. Thứ hai, phép \texttt{groupBy} và \texttt{orderBy} phát sinh shuffle để gộp kết quả trung gian từ 2 phân vùng, kéo theo chi phí tuần tự hóa dữ liệu và làm RAM tiến trình tăng thêm 101,3 MB (từ 617,1 lên 718,4 MB). Cuối cùng, hai luồng worker vẫn dùng chung một JVM Heap và bộ thu gom rác, nên dù mức sử dụng CPU tăng từ 168,5\% lên 278,4\%, tốc độ thực tế vẫn thấp hơn ngưỡng lý tưởng $2{,}00\times$.
+
+\subsection{Mở rộng E2 — Truy vấn tự thiết kế trên Bike Sharing và kiểm chứng độc lập}
+\textbf{Câu hỏi phân tích (\texttt{scripts/lab1\_e2\_query.py}):} \textit{Vào ngày làm việc (\texttt{workingday == 1}) khi thời tiết thuận lợi đến bình thường (\texttt{weathersit <= 2}), nhu cầu thuê trung bình (\texttt{avg\_cnt}), độ lệch chuẩn và tỉ trọng khách đăng ký phân bố thế nào theo 24 giờ?}
+
+\begin{lstlisting}[language=Python,firstnumber=26,caption={Truy vấn PySpark tự thiết kế (\texttt{filter}, \texttt{groupBy/agg}, \texttt{orderBy}) trong \texttt{scripts/lab1\_e2\_query.py}.}]
+agg_df = (
+    df.filter((F.col("workingday") == 1) & (F.col("weathersit") <= 2))
+    .groupBy("hr")
+    .agg(
+        F.count("*").alias("n_hours"),
+        F.round(F.avg("cnt"), 2).alias("avg_cnt"),
+        F.round(F.stddev("cnt"), 2).alias("std_cnt"),
+        F.round(F.avg("registered"), 2).alias("avg_registered"),
+        F.round(F.avg("casual"), 2).alias("avg_casual"),
+        F.sum("cnt").alias("total_cnt"),
+        F.max("cnt").alias("max_cnt"),
+    )
+    .withColumn("registered_pct", F.round(F.col("avg_registered") / F.col("avg_cnt") * 100.0, 2))
+    .orderBy(F.desc("avg_cnt"), F.asc("hr"))
+)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{X r r r r r r r r}
+\toprule
+\rowcolor{tblhead} \textbf{Giờ (\texttt{hr})} & \textbf{Số giờ} & \textbf{Avg \texttt{cnt}} & \textbf{Std \texttt{cnt}} & \textbf{Avg \texttt{reg.}} & \textbf{Avg \texttt{cas.}} & \textbf{Tổng \texttt{cnt}} & \textbf{Max \texttt{cnt}} & \textbf{Tỉ lệ ĐK (\%)} \\
+\midrule
+\textbf{17} (Đỉnh chiều) & 471 & \textbf{262,26} & 38,01 & 209,81 & 52,45 & 123.525 & 388 & 80,00 \\
+\textbf{18} (Cao điểm chiều) & 473 & \textbf{261,64} & 36,69 & 209,29 & 52,35 & 123.755 & 370 & 79,99 \\
+\textbf{7} (Cao điểm sáng) & 481 & \textbf{260,65} & 35,62 & 208,52 & 52,13 & 125.372 & 363 & 80,00 \\
+\textbf{8} (Cao điểm sáng) & 478 & \textbf{259,12} & 35,69 & 207,30 & 51,82 & 123.861 & 347 & 80,00 \\
+9 (Sau cao điểm) & 474 & 166,58 & 38,48 & 133,28 & 33,30 & 78.957 & 264 & 80,01 \\
+13 (Giữa trưa) & 480 & 166,41 & 37,09 & 133,13 & 33,28 & 79.876 & 266 & 80,00 \\
+\midrule
+5 (Thấp điểm nhất) & 476 & 74,21 & 35,08 & 59,38 & 14,83 & 35.323 & 164 & 80,02 \\
+\bottomrule
+\end{tabularx}
+\caption{Kết quả truy vấn E2: Top 6 khung giờ cao điểm và khung giờ thấp điểm nhất ngày làm việc (\texttt{weathersit $\le 2$}, đơn vị: lượt/giờ).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{X r r r r r r c}
+\toprule
+\rowcolor{tblhead} \textbf{Giờ kiểm chứng} & \textbf{Số giờ (Spark)} & \textbf{Số giờ (Py)} & \textbf{Avg (Spark)} & \textbf{Avg (Py)} & \textbf{Sai lệch} & \textbf{Tổng \texttt{cnt}} & \textbf{Trạng thái} \\
+\midrule
+17h (Đỉnh chiều) & 471 & 471 & 262,26 & 262,26 & 0,000000 & 123.525 & Khớp tuyệt đối \\
+08h (Đỉnh sáng)  & 478 & 478 & 259,12 & 259,12 & 0,000000 & 123.861 & Khớp tuyệt đối \\
+12h (Giữa trưa)  & 472 & 472 & 165,38 & 165,38 & 0,000000 & 78.061  & Khớp tuyệt đối \\
+05h (Thấp điểm)  & 476 & 476 & 74,21  & 74,21  & 0,000000 & 35.323  & Khớp tuyệt đối \\
+\bottomrule
+\end{tabularx}
+\caption{Kiểm chứng độc lập giữa PySpark và Pure Python \texttt{csv.DictReader} (không dùng Spark/pandas; sai lệch tối đa trên cả 24 giờ $= 0{,}0$).}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_e2_hourly_workingday.png}
+  \caption{Phân bố nhu cầu thuê xe trung bình theo 24 giờ vào ngày làm việc (\texttt{weathersit $\le 2$}), tách theo khách đăng ký và khách vãng lai.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,height=5.6cm,keepaspectratio]{evidence/img_05_e2_query_verify.png}
+  \caption{Ảnh chụp terminal chạy \texttt{scripts/lab1\_e2\_query.py} và kiểm chứng độc lập khớp tuyệt đối 24/24 giờ.}
+\end{figure}
+
+\textbf{Nhận xét E2:} Vào ngày làm việc, nhu cầu thuê xe tập trung thành hai đỉnh vào buổi sáng (7--8h: 259,1--260,7 lượt/giờ) và chiều tan tầm (17--18h: 261,6--262,3 lượt/giờ). Mức này cao hơn khoảng 57\% so với giờ hành chính (9--16h) và gấp 3,5 lần khung ban đêm (thấp nhất lúc 5h với 74,21 lượt/giờ). Tỉ trọng khách đăng ký gần như cố định ở mức 80,0\% suốt cả ngày do công thức sinh dữ liệu \texttt{casual = round(cnt * 0.2)} trong \texttt{generate\_data.py}. Đặc điểm này cho thấy không thể dùng mẫu dữ liệu mô phỏng để kết luận về hành vi người dùng ngoài thực tế.
+
+% ==================== 7. KET LUAN, THAM KHAO, AI & GITHUB ====================
+\section{Kết luận, khai báo AI, thông tin GitHub và tài liệu tham khảo}
+
+\textbf{Kết luận:} Bài thực hành đã đáp ứng các yêu cầu cơ bản và hoàn thiện cả hai mở rộng E1, E2: cài đặt thành công PySpark 3.5.10 cục bộ (\texttt{local[2]}, Python 3.11.18, OpenJDK 17.0.21.1), chạy smoke test 5 nhóm $\times$ 2.000 và kiểm chứng thay đổi 10 nhóm $\times$ 1.000, khảo sát 17.544 dòng dữ liệu Bike Sharing cùng nguy cơ Data Leakage, đo tăng tốc song song ($1{,}332\times$) ở E1 và đối chiếu độc lập khớp cả 24 khung giờ ở E2.
+
+\textbf{Phân tách mã nguồn và khai báo sử dụng AI:}
+\begin{itemize}
+  \item \textbf{Mã có sẵn (Starter):} \texttt{scripts/common.py}, \texttt{scripts/lab1\_smoke.py}, \texttt{scripts/generate\_data.py}, \texttt{requirements.txt}, \texttt{data/raw/hour.csv} và các script khung Lab 2--4.
+  \item \textbf{Mã tự viết theo đề bài:} \texttt{scripts/lab1\_explore.py} và kiểm thử sửa đổi 5 $\rightarrow$ 10 nhóm trong \texttt{lab1\_smoke.py}.
+  \item \textbf{Phần có AI hỗ trợ (Antigravity / Gemini):} Hỗ trợ viết cấu hình \texttt{pixi.toml}, kịch bản benchmark E1 (\texttt{lab1\_e1\_benchmark.py}), truy vấn \& kiểm chứng E2 (\texttt{lab1\_e2\_query.py}), sinh sơ đồ/biểu đồ (\texttt{generate\_lab1\_visuals.py}) và dàn trang báo cáo LaTeX. Tất cả lệnh chạy, tệp JSON và kết quả đối chiếu đều được thực thi trực tiếp trên máy cá nhân và đã được kiểm tra lại để phục vụ vấn đáp.
+\end{itemize}
+
+\textbf{Thông tin kho GitHub nộp bài:} Kho \url{https://github.com/KkynLuu/ADM-2026-B26CHKH078} (cấp quyền public) \;|\; Tag: \texttt{lab01} \;|\; Commit mã nguồn: \texttt{b2d8008bc23bcbdeba84ddd916ae1aae6e9fd761}.
+
+\textbf{Tài liệu tham khảo:}
+\begin{enumerate}
+  \item Học viện Công nghệ Bưu chính Viễn thông (2026). \textit{Hướng dẫn Lab 01 — Thiết lập Spark Local và Khảo sát Dữ liệu}, Học phần Thạc sĩ Khai phá dữ liệu nâng cao.
+  \item Apache Software Foundation (2026). \textit{Apache Spark 3.5.10 Documentation}. \url{https://spark.apache.org/docs/3.5.10/}
+  \item Fanaee-T, H. (2013). \textit{Bike Sharing [Dataset]}. UCI Machine Learning Repository. DOI: \texttt{10.24432/C5W894}.
+  \item Fayyad, U., Piatetsky-Shapiro, G., \& Smyth, P. (1996). From data mining to knowledge discovery in databases. \textit{AI Magazine}, 17(3), 37--54.
+\end{enumerate}
+
+\end{document}
